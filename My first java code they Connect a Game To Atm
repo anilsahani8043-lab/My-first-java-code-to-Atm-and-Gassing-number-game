@@ -1,0 +1,240 @@
+import java.util.Scanner;
+import java.util.Random;
+interface GameLogic {
+    void startGame();
+    void play();
+    int getPoints();
+}
+
+  class Game implements GameLogic { 
+private  int computerchoice;
+  private  int playerchoice;
+    private int Guesses = 0;
+    protected int totalPoint=1000;
+      public void startGame() {
+    Random random = new Random();
+    computerchoice = random.nextInt(100);
+    Guesses = 0;
+}
+public int getPoints() {
+    return totalPoint;
+}
+public void play() {
+    Scanner sc = new Scanner(System.in);
+   
+    Random random = new Random();
+    this.computerchoice = random.nextInt(100);
+    char choice;
+    do{
+    this.Guesses = 0;     
+    System.out.println("\n--- GAME SHURU! Computer ne 0-99 tak number soch liya hai ---");
+
+    while (true) {
+        System.out.print("Guess karein: ");
+        playerchoice = sc.nextInt();
+        Guesses++;
+
+        if (playerchoice < computerchoice) {
+            System.out.println("Thoda bada number (Higher)!");
+        } else if (playerchoice > computerchoice) {
+            System.out.println("Thoda chota number (Lower)!");
+        } else {
+            System.out.println("Mubarak ho! Jeet gaye bhai!");
+            int pointsEarned = (100 / Guesses);
+            totalPoint += pointsEarned;
+            System.out.println("Points kamaye: " + pointsEarned);
+            System.out.println("Total Points ab: " + totalPoint);
+            break; // Sahi guess par hi bahar niklo
+        }
+    
+}
+
+        System.out.println("Fin she khelala hai y / n");
+        System.out.println("           N == EXIT         ");
+            System.out.print("           Y == RESTART ");
+                choice = sc.next().charAt(0);
+  
+        } while (choice == 'y' || choice == 'Y');
+    
+    }
+}
+  abstract class Atmlogic extends Game {
+    private int[] pin = { 1111, 2222 };
+    private int[] balance = { 10000, 20000 };
+   
+   protected int loginAttempts = 0;
+    public int getBalance(int index) {
+         return balance[index]; 
+    }
+    public void setBalance(int index, int amt) {
+     balance[index] = amt;
+     }
+     public void setpin(int index,int amttemts){
+         pin [index] = amttemts;
+  }
+  public boolean getPin(int index, int inputPin) {
+    return pin[index] == inputPin;
+}
+
+public void setPin(int index, int newPin) {
+    this.pin[index] = newPin;
+}
+
+  }
+class Atm extends Atmlogic {
+        Scanner sc= new Scanner (System.in);
+    String[] transactionHistory = new String[5]; // Sirf aakhri 5 transactions dikhane ke liye
+int historyCount = 0;
+
+// History add karne ke liye ek chota method
+public void addHistory(String message) {
+    if (historyCount < 5) {
+        transactionHistory[historyCount] = message;
+        historyCount++;
+    } else {
+        // Agar 5 se zyada ho jaye, toh purane wale ko shift kardo (Optional logic)
+        for (int i = 0; i < 4; i++) {
+            transactionHistory[i] = transactionHistory[i+1];
+        }
+        transactionHistory[4] = message;
+    }
+}
+
+
+ int loggedInIdx = -1; 
+     public boolean startAtm() {
+    System.out.print("Enter Account Index (0 or 1): ");
+    int idx = sc.nextInt();
+    loginAttempts = 1; 
+    System.out.print("Enter PIN: ");
+    int p = sc.nextInt();
+
+    if (getPin(idx, p)) {
+        this.loggedInIdx = idx; 
+        System.out.println("Login Successful!");
+    
+        return true;
+     
+    } else {
+       
+        while (loginAttempts < 3) {
+                
+            System.out.println("Galat PIN! Bachi hui koshishein: " + (3 - loginAttempts));
+            System.out.print("Dobara PIN daalein: ");
+            p = sc.nextInt(); 
+            loginAttempts++;
+
+            if (getPin(idx, p)) {     
+            
+                System.out.println("Login Successful!");
+            
+                return true;
+            }
+        }        
+    }
+
+   System.out.println("3 baar galat PIN! Account lock ho gaya hai.");
+    return false;
+}
+   
+
+public int Showblance() {
+    if (loggedInIdx == -1) { 
+        System.out.println("❌ ERROR: Pehle Login karein!");
+        return 0; 
+    }
+    // Ye line ek asli Windows Pop-up kholegi!
+    System.out.println("$ " +getBalance(loggedInIdx));
+    return getBalance(loggedInIdx);
+}
+
+public int Deposit() {
+    if (loggedInIdx == -1) { 
+        System.out.println("❌ ERROR: Pehle ATM login process poora karein!");
+        return 0; 
+        }
+        System.out.print("Kitne ruppes Deposit karana Chahte ho DEPOSIT ==");
+        int amt = sc.nextInt();
+        if(amt <= totalPoint) {
+            totalPoint -= amt;
+     int newBalance = getBalance(loggedInIdx) + amt;
+            setBalance(loggedInIdx, newBalance); 
+            addHistory("Deposited: =" + amt);
+            
+            System.out.println("Naya Balance: " + newBalance);
+            return newBalance;
+        } 
+        else {
+           System.out.println("Aap point se jada paisa naka rahe ho ye galat hai apka point" +totalPoint);
+           return totalPoint;
+        }
+   }
+
+public int Widhraw() {
+    if (loggedInIdx == -1) {
+        System.out.println("Login pehle karo!");
+        return 0;
+    }
+
+    System.out.print("Kitna paisa nikalna hai: ");
+    int widhraw = sc.nextInt();
+
+    if (widhraw <= getBalance(loggedInIdx)) {
+        int newBalance = getBalance(loggedInIdx) - widhraw;
+        setBalance(loggedInIdx, newBalance);         addHistory("widhraw = " + widhraw);
+        System.out.println("Naya Balance: " + newBalance);
+        return newBalance;
+    } else {
+        System.out.println("Insufficient Balance!");
+        return getBalance(loggedInIdx);
+    }
+}
+     public void showHistory (){
+         if (  historyCount == 0){
+             System.out.println("--- TRANSACTION HISTORY ---");
+        System.out.println("Abhi tak koi transaction nahi hua.");
+             System.out.println(" No Transalotion history ");
+             return;
+         }
+          for(int i = 0;i< historyCount;i++ ){
+            System.out.println((i + 1) + ". " + transactionHistory[i]);
+          }                 
+     }
+}
+public class Main{
+public static void main(String[] args) {
+    Atm a = new Atm(); 
+    Scanner sc = new Scanner(System.in); 
+    if(a.startAtm())  {
+    int choice =0;
+while (choice != 6) {
+    try {
+        System.out.println("\n--- MERA ATM MENU ---");
+        System.out.println("1. Balance | 2. Deposit | 3. Withdraw | 4. Game | 5.History Check |6. Exit");
+        System.out.print("Aap kya karna chahte hain? (1-6): ");
+        
+        choice = sc.nextInt(); // <--- Yahan galti ho sakti hai
+
+        switch (choice) {
+            case 1: a.Showblance(); break;
+            case 2: a.Deposit(); break;
+            case 3: a.Widhraw(); break;
+            case 4: a.play(); break; 
+           case 5: a.showHistory(); break; 
+            case 6: System.out.println("Bye!"); break;
+            default: System.out.println("Galat Option!");
+        }
+    
+    } 
+    catch (Exception e) {
+       
+        System.out.println("❌ ERROR: Sirf Number (1-6) hi chalta hai yahan!");
+        sc.nextLine(); 
+        choice = 0; 
+    }
+}
+    }
+    
+    }
+}
+
